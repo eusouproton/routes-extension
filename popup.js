@@ -6,9 +6,9 @@ const statusDiv = document.getElementById("status");
 const languageSelect = document.getElementById("languageSelect");
 
 const translations = {
-  "pt-BR": { title: "ROTAS", subtitle: "seus acessos rápidos", placeholder: "dominio.com", open: "Abrir rotas", empty: "Nenhuma rota adicionada", added: "Rota adicionada", invalid: "Digite uma URL válida", duplicate: "Essa rota já existe", none: "Nenhuma rota cadastrada", active: "Tudo já ativo", newRoutes: n => `${n} nova(s) rota(s)`, add: "Adicionar", language: "Idioma" },
-  en: { title: "ROUTES", subtitle: "your quick access", placeholder: "domain.com", open: "Open routes", empty: "No routes added", added: "Route added", invalid: "Enter a valid URL", duplicate: "This route already exists", none: "No routes saved", active: "Everything is already active", newRoutes: n => `${n} new route(s)`, add: "Add", language: "Language" },
-  es: { title: "RUTAS", subtitle: "tus accesos rápidos", placeholder: "dominio.com", open: "Abrir rutas", empty: "No hay rutas añadidas", added: "Ruta añadida", invalid: "Introduce una URL válida", duplicate: "Esta ruta ya existe", none: "No hay rutas guardadas", active: "Todo ya está activo", newRoutes: n => `${n} nueva(s) ruta(s)`, add: "Añadir", language: "Idioma" }
+  "pt-BR": { title: "ROTAS", subtitle: "seus acessos rápidos", placeholder: "dominio.com", open: "Abrir rotas", empty: "Nenhuma rota adicionada", added: "Rota adicionada", invalid: "Digite uma URL válida", duplicate: "Essa rota já existe", none: "Nenhuma rota cadastrada", active: "Tudo já está aberto", newRoutes: n => `${n} nova(s) rota(s) aberta(s)`, add: "Adicionar", language: "Idioma" },
+  en: { title: "ROUTES", subtitle: "your quick access", placeholder: "domain.com", open: "Open routes", empty: "No routes added", added: "Route added", invalid: "Enter a valid URL", duplicate: "This route already exists", none: "No routes saved", active: "Everything is already open", newRoutes: n => `${n} new route(s) opened`, add: "Add", language: "Language" },
+  es: { title: "RUTAS", subtitle: "tus accesos rápidos", placeholder: "dominio.com", open: "Abrir rutas", empty: "No hay rutas añadidas", added: "Ruta añadida", invalid: "Introduce una URL válida", duplicate: "Esta ruta ya existe", none: "No hay rutas guardadas", active: "Todo ya está abierto", newRoutes: n => `${n} nueva(s) ruta(s) abierta(s)`, add: "Añadir", language: "Idioma" }
 };
 
 let currentLanguage = "pt-BR";
@@ -116,6 +116,28 @@ function normalizarUrl(valor) {
   }
 }
 
+function urlsEquivalentes(urlA, urlB) {
+  const a = normalizarUrl(urlA);
+  const b = normalizarUrl(urlB);
+  if (!a || !b) return false;
+
+  try {
+    const parsedA = new URL(a);
+    const parsedB = new URL(b);
+
+    const hostA = parsedA.hostname.replace(/^www\./i, "").toLowerCase();
+    const hostB = parsedB.hostname.replace(/^www\./i, "").toLowerCase();
+    const pathA = parsedA.pathname.replace(/\/$/, "") || "/";
+    const pathB = parsedB.pathname.replace(/\/$/, "") || "/";
+
+    return hostA === hostB &&
+      pathA === pathB &&
+      parsedA.search === parsedB.search;
+  } catch {
+    return a === b;
+  }
+}
+
 function adicionarLink() {
   const url = normalizarUrl(novoLinkInput.value);
   if (!url) return mostrarStatus(t("invalid"));
@@ -141,21 +163,23 @@ languageSelect.addEventListener("change", () => {
 openAllBtn.addEventListener("click", () => {
   chrome.storage.local.get({ links: [] }, ({ links }) => {
     if (!links.length) return mostrarStatus(t("none"));
+
+    openAllBtn.disabled = true;
+
     chrome.tabs.query({}, abas => {
-      const dominiosAbertos = new Set(abas.map(aba => {
-        try { return new URL(aba.url).hostname.replace(/^www\./, ""); } catch { return null; }
-      }).filter(Boolean));
       let abertos = 0;
+
       links.forEach(url => {
-        try {
-          const dominio = new URL(url).hostname.replace(/^www\./, "");
-          if (!dominiosAbertos.has(dominio)) {
-            chrome.tabs.create({ url, active: false });
-            dominiosAbertos.add(dominio);
-            abertos++;
-          }
-        } catch {}
+        const jaAberta = abas.some(aba => aba.url && urlsEquivalentes(aba.url, url));
+
+        if (!jaAberta) {
+          chrome.tabs.create({ url, active: false });
+          abas.push({ url });
+          abertos++;
+        }
       });
+
+      openAllBtn.disabled = false;
       mostrarStatus(abertos ? t("newRoutes", abertos) : t("active"));
     });
   });
