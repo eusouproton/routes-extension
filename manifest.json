@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Routes Extension",
+  "version": "2.1.0",
+  "description": "Gerencie e abra suas rotas rapidamente.",
+  "permissions": ["tabs", "storage"],
+  "action": {
+    "default_popup": "popup.html"
+  }
+}
