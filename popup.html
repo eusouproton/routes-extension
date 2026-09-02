@@ -1,59 +1,14 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { width: 350px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #000; color: #e5e5e5; padding: 16px; border: 1px solid #222; }
-    .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; border-bottom: 1px solid #222; padding-bottom: 10px; }
-    h3 { font-size: 15px; color: #fff; font-weight: 600; letter-spacing: -0.2px; }
-    .header-actions { display: flex; align-items: center; gap: 8px; }
-    .badge { font-size: 10px; background: #1a1a1a; color: #a3a3a3; padding: 2px 6px; border-radius: 4px; border: 1px solid #333; font-family: monospace; }
-    #languageSelect { background: #0a0a0a; color: #a3a3a3; border: 1px solid #333; border-radius: 4px; font-size: 10px; padding: 3px 4px; outline: none; cursor: pointer; }
-    .subtitle { font-size: 11px; color: #737373; margin: 10px 0 14px; }
-    #lista { max-height: 200px; overflow-y: auto; margin-bottom: 12px; padding-right: 2px; }
-    #lista::-webkit-scrollbar { width: 3px; }
-    #lista::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
-    .item { display: flex; justify-content: space-between; align-items: center; background: #0a0a0a; border: 1px solid #1f1f1f; padding: 8px 10px; border-radius: 6px; margin-bottom: 6px; font-size: 12px; transition: border-color .15s ease, background .15s ease; }
-    .item:hover { border-color: #525252; background: #121212; }
-    .item .texto { display: flex; align-items: center; overflow: hidden; gap: 8px; }
-    .item .favicon { width: 14px; height: 14px; border-radius: 2px; flex-shrink: 0; }
-    .item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 210px; color: #fff; font-weight: 500; }
-    .item button { background: transparent; border: none; color: #737373; cursor: pointer; font-size: 14px; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; border-radius: 4px; transition: all .1s ease; }
-    .item button:hover { color: #fff; background: #262626; }
-    .empty { text-align: center; color: #525252; font-size: 11px; padding: 20px 0; border: 1px dashed #1f1f1f; border-radius: 6px; font-family: monospace; }
-    .campo-add { display: flex; gap: 6px; margin-bottom: 8px; }
-    input { flex: 1; padding: 8px 10px; border-radius: 6px; border: 1px solid #262626; background: #0a0a0a; color: #fff; font-size: 12px; outline: none; font-family: monospace; }
-    input:focus { border-color: #737373; }
-    input::placeholder { color: #525252; }
-    button.icon-btn { background: #262626; border: 1px solid #383838; color: #fff; border-radius: 6px; cursor: pointer; padding: 0 12px; font-size: 15px; font-weight: 600; }
-    button.icon-btn:hover { background: #404040; }
-    #openAllBtn { width: 100%; padding: 10px; border: 1px solid #404040; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 12px; background: #fff; color: #000; }
-    #openAllBtn:hover { background: #e5e5e5; border-color: #fff; }
-    .status { text-align: center; font-size: 10px; color: #a3a3a3; height: 14px; margin-top: 6px; opacity: 0; transition: opacity .2s ease; font-family: monospace; }
-    .status.show { opacity: 1; }
-  </style>
+<meta charset="UTF-8">
+<style>
+:root{--accent:#fff;--accent-text:#000;--bg:#000;--panel:#0a0a0a;--panel-hover:#1e1e1e;--border:#333;--text:#fff;--muted:#8a8a8a;--input:#111}*{box-sizing:border-box}body{width:370px;min-height:400px;margin:0;padding:16px;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;transition:.3s}body.theme-dark{--bg:#101114;--panel:#141519;--panel-hover:#282a30;--border:#333;--input:#17181c}body.theme-black{--bg:#000;--panel:#0a0a0a;--panel-hover:#1e1e1e;--border:#333;--input:#111}body.theme-light{--bg:#f5f5f5;--panel:#fff;--panel-hover:#ebebeb;--border:#ccc;--text:#161616;--muted:#666;--input:#eee}body.no-animations *,body.no-animations *:before,body.no-animations *:after{animation:none!important;transition:none!important}.header{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:14px;border-bottom:1px solid var(--border)}h3{margin:0;font-size:16px}.subtitle{margin-top:4px;font-size:11px;color:var(--muted)}.header-right{display:flex;align-items:center;gap:6px}#language,.settings-btn{height:29px;border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:7px}.badge{padding:5px 7px;border:1px solid var(--border);border-radius:6px;font-size:10px;color:var(--muted);font-family:monospace}.settings-btn{width:29px;cursor:pointer}.settings{display:none;margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--panel)}.settings.show{display:block}.settings-title{font:10px monospace;color:var(--muted);letter-spacing:1px;margin-bottom:12px}.setting-row{margin-bottom:12px}.setting-label{display:block;font-size:11px;margin-bottom:6px}.theme-options,.background-options{display:flex;gap:5px;flex-wrap:wrap}.option-btn{border:1px solid var(--border);background:var(--input);color:var(--muted);padding:5px 8px;border-radius:6px;font-size:10px;cursor:pointer}.option-btn.active{border-color:var(--accent);color:var(--text);box-shadow:0 0 0 1px var(--accent)}.custom-background-input,#novoLink{width:100%;padding:8px;border:1px solid var(--border);background:var(--input);color:var(--text);border-radius:7px;outline:none}.color-row{display:flex}.toggle-row{display:flex;align-items:center;justify-content:space-between}.switch{position:relative;width:36px;height:20px}.switch input{opacity:0;width:0;height:0}.slider{position:absolute;inset:0;border-radius:20px;background:#555}.slider:before{content:"";position:absolute;width:14px;height:14px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.2s}input:checked+.slider{background:var(--accent)}input:checked+.slider:before{transform:translateX(16px)}#lista{max-height:205px;overflow-y:auto;margin:14px 0}.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 10px;margin-bottom:7px;border:1px solid var(--border);background:var(--panel);border-radius:9px}.item:hover{background:var(--panel-hover);border-color:var(--accent)}.texto{display:flex;align-items:center;min-width:0;gap:9px}.favicon{width:16px;height:16px;border-radius:3px}.item-info{min-width:0}.item-nome,.item-dominio{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:270px}.item-nome{font-size:12px;font-weight:600}.item-dominio{margin-top:2px;font:10px monospace;color:var(--muted)}.remove-btn{width:26px;height:26px;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:17px}.empty{padding:24px 10px;text-align:center;border:1px dashed var(--border);border-radius:9px;color:var(--muted);font:11px monospace}.campo-add{display:flex;gap:7px}#novoLink{flex:1;font:12px monospace}.icon-btn{width:42px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-text);border-radius:8px;font-size:20px;cursor:pointer}#openAllBtn{width:100%;margin-top:9px;padding:11px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:var(--accent-text);font-weight:700;cursor:pointer}.status{min-height:16px;margin-top:8px;text-align:center;font:10px monospace;color:var(--muted);opacity:0}.status.show{opacity:1}body.background-gradient{background:linear-gradient(135deg,var(--bg),#171729,var(--bg))}body.background-animated-gradient{background:linear-gradient(-45deg,var(--bg),#171729,#5b5bd6,var(--bg));background-size:400% 400%;animation:bg 14s ease infinite}@keyframes bg{50%{background-position:100% 50%}}body.background-aurora{background:radial-gradient(circle at top left,var(--accent),transparent 35%),radial-gradient(circle at bottom right,#6b5cff,transparent 40%),var(--bg)}body.background-grid{background-image:linear-gradient(color-mix(in srgb,var(--accent) 8%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--accent) 8%,transparent) 1px,transparent 1px);background-size:24px 24px}body.background-custom{background:linear-gradient(rgba(0,0,0,.48),rgba(0,0,0,.48)),var(--custom-background) center/cover no-repeat fixed}
+</style>
 </head>
-<body>
-  <div class="header">
-    <h3 id="title">ROTAS</h3>
-    <div class="header-actions">
-      <select id="languageSelect" aria-label="Idioma">
-        <option value="pt-BR">PT</option>
-        <option value="en">EN</option>
-        <option value="es">ES</option>
-      </select>
-      <span class="badge">CLI-V2</span>
-    </div>
-  </div>
-  <div class="subtitle" id="subtitle">seus acessos rápidos</div>
-  <div id="lista"></div>
-  <div class="campo-add">
-    <input type="text" id="novoLink" placeholder="dominio.com">
-    <button id="addBtn" class="icon-btn" aria-label="Adicionar">+</button>
-  </div>
-  <button id="openAllBtn">Abrir rotas</button>
-  <div class="status" id="status"></div>
-  <script src="popup.js"></script>
-</body>
-</html>
+<body class="theme-black background-none">
+<div class="app">
+<div class="header"><div class="header-title"><h3 id="title">ROTAS</h3><div class="subtitle" id="subtitle">seus acessos rápidos</div></div><div class="header-right"><select id="language"><option value="pt-BR">PT</option><option value="en-US">EN</option><option value="es-ES">ES</option></select><span class="badge">CLI-V2</span><button class="settings-btn" id="settingsBtn" aria-label="Configurações">⚙</button></div></div>
+<div class="settings" id="settings"><div class="settings-title">APARÊNCIA</div><div class="setting-row"><span class="setting-label">Tema</span><div class="theme-options"><button class="option-btn" data-theme="dark">Escuro</button><button class="option-btn active" data-theme="black">Preto</button><button class="option-btn" data-theme="light">Claro</button></div></div><div class="setting-row"><span class="setting-label">Background</span><div class="background-options"><button class="option-btn active" data-background="none">Nenhum</button><button class="option-btn" data-background="gradient">Gradiente</button><button class="option-btn" data-background="animated-gradient">Animado</button><button class="option-btn" data-background="aurora">Aurora</button><button class="option-btn" data-background="grid">Grid</button><button class="option-btn" data-background="custom">Imagem</button></div><input type="url" id="backgroundUrl" class="custom-background-input" placeholder="URL da imagem..." autocomplete="off"></div><div class="setting-row"><span class="setting-label">Cor de destaque</span><div class="color-row"><input type="color" id="accentColor" value="#ffffff"></div></div><div class="setting-row toggle-row"><span class="setting-label">Animações</span><label class="switch"><input type="checkbox" id="animationsToggle" checked><span class="slider"></span></label></div></div>
+<div id="lista"></div><div class="campo-add"><input type="text" id="novoLink" placeholder="dominio.com" autocomplete="off" spellcheck="false"><button id="addBtn" class="icon-btn" aria-label="Adicionar">+</button></div><button id="openAllBtn">Executar rotas</button><div class="status" id="status"></div>
+</div><script src="popup.js"></script></body></html>
